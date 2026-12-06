@@ -2,22 +2,35 @@ import SwiftUI
 import CraftCore
 import CraftRendering
 
-enum Pace: String, CaseIterable, Identifiable {
-    case slow = "Slow", steady = "Steady", brisk = "Brisk"
+enum Pace: CaseIterable, Identifiable {
+    case slow, steady, brisk
     var id: Self { self }
+    var title: LocalizedStringKey { switch self { case .slow: "Slow"; case .steady: "Steady"; case .brisk: "Brisk" } }
     /// Seconds to draw one crossing, then seconds to hold on the result.
     var seconds: Double { switch self { case .slow: 2.6; case .steady: 1.6; case .brisk: 0.9 } }
     var hold: Double { switch self { case .slow: 0.9; case .steady: 0.6; case .brisk: 0.3 } }
+}
+
+/// Two views of the same frame: the illustrated schematic, and a 3D render that needs iOS 18.
+enum DiagramStyle: String, CaseIterable, Identifiable {
+    case illustrated = "Illustrated", rendered = "3D"
+    var id: Self { self }
+    var title: LocalizedStringKey { self == .illustrated ? "Illustrated" : "3D" }
+    var overline: LocalizedStringKey { self == .illustrated ? "Schematic" : "3D render" }
+    var caption: LocalizedStringKey { self == .illustrated ? "Crossing order, not hand motion" : "From the recipe, not a photograph" }
+    var accessibilityLabel: LocalizedStringKey { self == .illustrated ? "Schematic braid diagram" : "3D render of the braid" }
 }
 
 struct StudioView: View {
     // The built-in study uses a supported count, so compilation cannot fail; any failure is a programming error.
     private let scene = BraidScene(recipe: try! FlatBraidCompiler.compile(FlatBraidParameters(crossings: 6)))
     #if DEBUG
-    // Launch with `-progress 1.5` to open at an exact fractional crossing for repeatable screenshot review.
+    // Launch with `-progress 1.5 -style 3D` to open at an exact frame and style for repeatable screenshot review.
     @State private var progress = UserDefaults.standard.double(forKey: "progress")
+    @State private var style = DiagramStyle(rawValue: UserDefaults.standard.string(forKey: "style") ?? "") ?? .illustrated
     #else
     @State private var progress = 0.0
+    @State private var style = DiagramStyle.illustrated
     #endif
     @State private var isPlaying = false
     @State private var pace = Pace.steady
@@ -25,16 +38,23 @@ struct StudioView: View {
     @State private var colors: [Strand: CordColor] = [.a: CordColor.all[3], .b: CordColor.all[0], .c: CordColor.all[2]]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// The lesson follows the language iOS chose for the app's interface, so the two always match.
+    private let language = LessonLanguage(preferred: Bundle.main.preferredLocalizations)
     private var recipe: CraftRecipe { scene.recipe }
     private var count: Int { recipe.operations.count }
-    private var completed: Int { min(Int(progress.rounded(.down)), count) }
+    private var completed: Int { completed(at: progress) }
+    private func completed(at progress: Double) -> Int { min(Int(progress.rounded(.down)), count) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 header
                 diagram
-                stepCard
+                // The card follows the progress on screen, so it changes when the drawn crossing completes.
+                ProgressReader(progress: progress) { shown in
+                    stepCard(completed: completed(at: shown))
+                        .sensoryFeedback(.selection, trigger: completed(at: shown))
+                }
                 transport
                 palette
                 verification
@@ -49,7 +69,6 @@ struct StudioView: View {
         .preferredColorScheme(.light)
         .tint(Palette.forest)
         .task(id: isPlaying) { if isPlaying { await play() } }
-        .sensoryFeedback(.selection, trigger: completed)
     }
 
     // MARK: Sections
@@ -57,7 +76,7 @@ struct StudioView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Overline("Morrow  ·  Craft study 001")
-            Text(recipe.title).font(.serif(.largeTitle)).foregroundStyle(Palette.forest)
+            Text(recipe.title(in: language)).font(.serif(.largeTitle)).foregroundStyle(Palette.forest)
             Text("A study in crossing order. Follow each strand as it passes over the centre, one crossing at a time.")
                 .font(.callout).foregroundStyle(Palette.sepia)
                 .fixedSize(horizontal: false, vertical: true)
@@ -74,61 +93,78 @@ struct StudioView: View {
         StatusPill(symbol: "hand.raised", text: physicalStatus, color: Palette.cognac)
     }
 
-    private var physicalStatus: String {
+    private var physicalStatus: LocalizedStringKey {
         if case .reviewed = recipe.physicalValidation { return "Reviewed with real cord" }
         return "Not yet tested with real cord"
     }
 
     private var diagram: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+            if #available(iOS 18.0, *) {
+                Picker("Diagram style", selection: $style) {
+                    ForEach(DiagramStyle.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
             HStack(alignment: .firstTextBaseline) {
-                Overline("Schematic")
+                Overline(style.overline)
                 Spacer()
-                Text("Crossing order, not hand motion").font(.caption).foregroundStyle(Palette.sepia)
+                Text(style.caption)
+                    .font(.caption).foregroundStyle(Palette.sepia)
             }
             .accessibilityElement(children: .combine)
-            BraidCanvas(scene: scene, colors: colors, progress: progress)
+            diagramView
                 .frame(height: 400)
-                .padding(.vertical, 8)
-                .background(Palette.vellum, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Palette.vellum)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
                 .accessibilityElement()
-                .accessibilityLabel("Schematic braid diagram")
-                .accessibilityValue("\(completed) of \(count) crossings complete. \(recipe.arrangement(afterCompleting: completed).spokenDescription).")
+                .accessibilityLabel(style.accessibilityLabel)
+                .accessibilityValue("\(completed) of \(count) crossings complete. \(recipe.arrangement(afterCompleting: completed).spokenDescription(in: language)).")
         }
     }
 
-    private var stepCard: some View {
+    @ViewBuilder private var diagramView: some View {
+        if #available(iOS 18.0, *), style == .rendered {
+            BraidModelView(scene: scene, colors: colors, progress: progress)
+        } else {
+            BraidCanvas(scene: scene, colors: colors, progress: progress)
+                .padding(.vertical, 8)
+        }
+    }
+
+    private func stepCard(completed: Int) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
                 if completed < count {
                     let op = recipe.operations[completed]
                     Overline("Crossing \(completed + 1) of \(count)")
-                    Text(op.instruction).font(.serif(.title3)).foregroundStyle(Palette.forest)
+                    Text(op.instruction(in: language)).font(.serif(.title3)).foregroundStyle(Palette.forest)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
-                        ArrangementView(arrangement: op.pre, colors: colors, highlight: [op.over, op.under])
+                        ArrangementView(arrangement: op.pre, colors: colors, highlight: [op.over, op.under], language: language)
                         Image(systemName: "arrow.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sepia)
                             .accessibilityHidden(true)
-                        ArrangementView(arrangement: op.post, colors: colors, highlight: [op.over, op.under])
+                        ArrangementView(arrangement: op.post, colors: colors, highlight: [op.over, op.under], language: language)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Before: \(op.pre.spokenDescription). After: \(op.post.spokenDescription).")
+                    .accessibilityLabel("Before: \(op.pre.spokenDescription(in: language)). After: \(op.post.spokenDescription(in: language)).")
                 } else {
                     Overline("Sequence complete")
                     Text(completionText).font(.serif(.title3)).foregroundStyle(Palette.forest)
                         .fixedSize(horizontal: false, vertical: true)
-                    ArrangementView(arrangement: recipe.arrangement(afterCompleting: count), colors: colors, highlight: [])
+                    ArrangementView(arrangement: recipe.arrangement(afterCompleting: count), colors: colors, highlight: [], language: language)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(recipe.arrangement(afterCompleting: count).spokenDescription)
+                        .accessibilityLabel(recipe.arrangement(afterCompleting: count).spokenDescription(in: language))
                 }
             }
         }
     }
 
-    private var completionText: String {
-        let returned = recipe.arrangement(afterCompleting: count) == recipe.initial
-        return "All \(count) crossings drawn." + (returned ? " Every strand is back in its starting lane, so the pattern repeats from here." : "")
+    private var completionText: LocalizedStringKey {
+        recipe.arrangement(afterCompleting: count) == recipe.initial
+            ? "All \(count) crossings drawn. Every strand is back in its starting lane, so the pattern repeats from here."
+            : "All \(count) crossings drawn."
     }
 
     private var transport: some View {
@@ -140,8 +176,10 @@ struct StudioView: View {
             .accessibilityValue("\(completed) of \(count) crossings complete")
 
             HStack {
-                Text("\(completed) / \(count)").font(.footnote.monospacedDigit()).foregroundStyle(Palette.sepia)
-                    .accessibilityHidden(true)
+                ProgressReader(progress: progress) { shown in
+                    Text("\(completed(at: shown)) / \(count)").font(.footnote.monospacedDigit()).foregroundStyle(Palette.sepia)
+                }
+                .accessibilityHidden(true)
                 Spacer()
                 Button { step(to: (progress.rounded(.up)) - 1) } label: { Image(systemName: "backward.end.fill") }
                     .buttonStyle(TransportButtonStyle())
@@ -156,7 +194,7 @@ struct StudioView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isPlaying ? "Pause" : "Play")
+                .accessibilityLabel(isPlaying ? Text("Pause") : Text("Play"))
                 Button { step(to: progress.rounded(.down) + 1) } label: { Image(systemName: "forward.end.fill") }
                     .buttonStyle(TransportButtonStyle())
                     .disabled(progress >= Double(count))
@@ -169,7 +207,7 @@ struct StudioView: View {
             }
 
             Picker("Pace", selection: $pace) {
-                ForEach(Pace.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Pace.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
         }
@@ -194,7 +232,7 @@ struct StudioView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(cord.name) for strand \(strand.label)")
+                        .accessibilityLabel(Text("\(Text(cord.title)) for strand \(strand.label)"))
                         .accessibilityAddTraits(colors[strand] == cord ? .isSelected : [])
                     }
                 }
@@ -210,7 +248,7 @@ struct StudioView: View {
                     Text("**Checked by computer.** Every crossing follows from the one before, each strand keeps its identity, and the words and diagram come from the same crossing record.")
                 } icon: { Image(systemName: "checkmark.seal").foregroundStyle(Palette.forest) }
                 Label {
-                    Text("**Not yet checked with real cord.** This sequence has not been reproduced and reviewed by a craft instructor. The diagram shows crossing order only, not hand movement, tension, cord length or finishing.")
+                    Text("**Not yet checked with real cord.** This sequence has not been reproduced and reviewed by a craft instructor. The illustration and 3D render show crossing order only, not hand movement, tension, cord length or finishing.")
                 } icon: { Image(systemName: "hand.raised").foregroundStyle(Palette.cognac) }
                 Text("Not for load-bearing use.").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sepia)
             }
@@ -251,9 +289,23 @@ struct StudioView: View {
     }
 }
 
+/// Hands its content the progress currently on screen. While `progress` animates, SwiftUI calls
+/// this body with each interpolated value instead of the final one.
+struct ProgressReader<Content: View>: View, Animatable {
+    var progress: Double
+    @ViewBuilder let content: (Double) -> Content
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View { content(progress) }
+}
+
 struct StatusPill: View {
     let symbol: String
-    let text: String
+    let text: LocalizedStringKey
     let color: Color
     var body: some View {
         Label(text, systemImage: symbol)
@@ -269,6 +321,7 @@ struct ArrangementView: View {
     let arrangement: Arrangement
     let colors: [Strand: CordColor]
     let highlight: Set<Strand>
+    let language: LessonLanguage
     var body: some View {
         HStack(spacing: 6) {
             ForEach(Lane.allCases, id: \.self) { lane in
@@ -279,7 +332,7 @@ struct ArrangementView: View {
                         .background(colors[strand]!.base, in: Circle())
                         .overlay(Circle().strokeBorder(colors[strand]!.shade, lineWidth: 1.5))
                         .opacity(highlight.isEmpty || highlight.contains(strand) ? 1 : 0.45)
-                    Text(lane.name.uppercased()).font(.caption2.weight(.semibold)).tracking(0.8).foregroundStyle(Palette.sepia)
+                    Text(lane.name(in: language)).textCase(.uppercase).font(.caption2.weight(.semibold)).tracking(0.8).foregroundStyle(Palette.sepia)
                 }
             }
         }

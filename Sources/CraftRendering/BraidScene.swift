@@ -1,15 +1,19 @@
 import CraftCore
+import Foundation
 
 // Deterministic schematic geometry for a validated flat braid recipe, independent of any UI framework.
-// It lays the braid out as a lane diagram: x is the lane (0 left, 1 centre, 2 right) and y counts
-// crossings downward from the anchor. It visualises crossing order only; it is not physical motion.
+// It lays the braid out as a lane diagram: x is the lane (0 left, 1 centre, 2 right), y counts
+// crossings downward from the anchor, and z is height above the braid plane: the over strand rises and
+// the under strand dips at each crossing. It visualises crossing order only; it is not physical motion.
 
 public struct ScenePoint: Equatable, Sendable {
     public let x: Double
     public let y: Double
-    public init(x: Double, y: Double) {
+    public let z: Double
+    public init(x: Double, y: Double, z: Double = 0) {
         self.x = x
         self.y = y
+        self.z = z
     }
 }
 
@@ -44,6 +48,9 @@ public struct BraidScene: Sendable {
     public static let tailLength = 0.4
     /// Fraction of an operation, either side of its crossing point, covered by the overpass.
     public static let overpassReach = 0.25
+    /// Height of the over strand above, and depth of the under strand below, the braid plane at a
+    /// crossing point, in lane units. A 3D cord thinner than this never intersects the strand it crosses.
+    public static let crossingLift = 0.22
 
     public let recipe: CraftRecipe
     /// The complete braid without free ends, for drawing the path still to come.
@@ -85,7 +92,8 @@ public struct BraidScene: Sendable {
             let ts = (1...steps).map { min(fraction, Double($0) / Double(samplesPerOperation)) }
             func point(_ strand: Strand, _ t: Double) -> ScenePoint {
                 let x0 = Double(op.pre.lane(of: strand)!.rawValue), x1 = Double(op.post.lane(of: strand)!.rawValue)
-                return ScenePoint(x: x0 + (x1 - x0) * t * t * (3 - 2 * t), y: Double(op.index) + t)
+                let lift = strand == op.over ? crossingLift : strand == op.under ? -crossingLift : 0
+                return ScenePoint(x: x0 + (x1 - x0) * t * t * (3 - 2 * t), y: Double(op.index) + t, z: lift * sin(.pi * t))
             }
             for strand in op.pre.strands { paths[strand]! += ts.map { point(strand, $0) } }
             let reach = ts.filter { abs($0 - 0.5) <= overpassReach }
@@ -97,7 +105,7 @@ public struct BraidScene: Sendable {
         if includeTails {
             for strand in Strand.allCases {
                 let head = paths[strand]!.last!
-                let tail = ScenePoint(x: head.x, y: head.y + tailLength)
+                let tail = ScenePoint(x: head.x, y: head.y + tailLength, z: head.z)
                 paths[strand]!.append(tail)
                 // An overpass that ends at the moving head continues down the free end, so the
                 // gap around it never cuts across its own strand.

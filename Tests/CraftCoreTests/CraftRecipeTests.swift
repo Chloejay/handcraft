@@ -11,8 +11,8 @@ final class CraftRecipeTests: XCTestCase {
         XCTAssertEqual(r.operations[5].post, Arrangement([.a, .b, .c]))
         XCTAssertEqual(r.operations[1].over, .c)
         XCTAssertEqual(r.operations[1].under, .a)
-        XCTAssertEqual(r.instruction(at: 0), "Bring strand A from the left over strand B into the centre.")
-        XCTAssertNil(r.instruction(at: 6))
+        XCTAssertEqual(r.instruction(at: 0, in: .english), "Bring strand A from the left over strand B into the centre.")
+        XCTAssertNil(r.instruction(at: 6, in: .english))
         XCTAssertEqual(r.physicalValidation, .notPerformed)
     }
 
@@ -60,6 +60,45 @@ final class CraftRecipeTests: XCTestCase {
                 XCTAssertEqual(op.post[op.from == .left ? .right : .left], op.pre[op.from == .left ? .right : .left])
             }
         }
+    }
+
+    // MARK: Lesson text
+
+    /// Every sentence in every language names the IR's over strand before its under strand and the side it
+    /// comes from. The expected forms are written out here, independently of the phrasing code.
+    func testLessonTextAgreesWithIRInEveryLanguage() throws {
+        let forms: [LessonLanguage: (strand: (String) -> String, left: String, right: String)] = [
+            .english: ({ "strand \($0) " }, "from the left", "from the right"),
+            .german: ({ "Strang \($0) " }, "von links", "von rechts"),
+            .simplifiedChinese: ({ "\($0) 线" }, "左侧", "右侧"),
+        ]
+        XCTAssertEqual(Set(forms.keys), Set(LessonLanguage.allCases))
+        let r = try braid(24)
+        for (language, form) in forms {
+            for op in r.operations {
+                let text = op.instruction(in: language)
+                let over = try XCTUnwrap(text.range(of: form.strand(op.over.label)), "\(language) op \(op.index): \(text)")
+                let under = try XCTUnwrap(text.range(of: form.strand(op.under.label)), "\(language) op \(op.index): \(text)")
+                XCTAssertLessThan(over.lowerBound, under.lowerBound, "\(language) op \(op.index): \(text)")
+                let (side, other) = op.from == .left ? (form.left, form.right) : (form.right, form.left)
+                XCTAssertTrue(text.contains(side), "\(language) op \(op.index): \(text)")
+                XCTAssertFalse(text.contains(other), "\(language) op \(op.index): \(text)")
+            }
+        }
+        XCTAssertEqual(r.instruction(at: 1, in: .german), "Lege Strang C von rechts über Strang A in die Mitte.")
+        XCTAssertEqual(r.instruction(at: 1, in: .simplifiedChinese), "把右侧的 C 线压过 A 线，放到中间。")
+        XCTAssertEqual(r.operations[1].post.spokenDescription(in: .german), "Links B, Mitte C, rechts A")
+        XCTAssertEqual(r.operations[1].post.spokenDescription(in: .simplifiedChinese), "左 B，中 C，右 A")
+    }
+
+    func testLessonLanguageFollowsPreferredLanguages() {
+        XCTAssertEqual(LessonLanguage(preferred: ["de-CH"]), .german)
+        XCTAssertEqual(LessonLanguage(preferred: ["zh-Hans-CN"]), .simplifiedChinese)
+        XCTAssertEqual(LessonLanguage(preferred: ["zh"]), .simplifiedChinese)
+        XCTAssertEqual(LessonLanguage(preferred: ["zh-TW", "de"]), .german)
+        XCTAssertEqual(LessonLanguage(preferred: ["zh-Hant", "fr"]), .english)
+        XCTAssertEqual(LessonLanguage(preferred: ["fr", "en-GB"]), .english)
+        XCTAssertEqual(LessonLanguage(preferred: []), .english)
     }
 
     // MARK: Malformed recipes fail closed at decoding

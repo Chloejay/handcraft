@@ -24,8 +24,14 @@ final class BraidSceneTests: XCTestCase {
         segments.filter { distance(p, $0.points) < 1e-9 }.map(\.strand)
     }
 
+    /// Height of a strand's path where it passes through a point, if it does.
+    private func height(of strand: Strand, at p: ScenePoint, in segments: [StrandSegment]) -> Double? {
+        segments.first { $0.role == .strand && $0.strand == strand }?.points
+            .first { abs($0.x - p.x) < 1e-9 && abs($0.y - p.y) < 1e-9 }?.z
+    }
+
     /// At every fractional progress, each crossing that has been reached shows the IR's over strand on top
-    /// of its under strand, and a crossing not yet reached is not drawn.
+    /// of its under strand, both in 2D drawing order and in 3D height, and a crossing not yet reached is not drawn.
     func testVisibleOverUnderOrderAtEveryFractionalCrossing() throws {
         for count in [6, 7, 24] {
             let scene = try scene(count)
@@ -39,6 +45,11 @@ final class BraidSceneTests: XCTestCase {
                             XCTAssertEqual(stack.last, op.over, "top at crossing \(j), progress \(Double(k) + f), \(count) crossings")
                             XCTAssertTrue(stack.contains(op.under), "under at crossing \(j), progress \(Double(k) + f)")
                             XCTAssertEqual(Set(stack), [op.over, op.under])
+                            let point = scene.crossingPoint(ofOperation: j)
+                            let over = try XCTUnwrap(height(of: op.over, at: point, in: frame.segments))
+                            let under = try XCTUnwrap(height(of: op.under, at: point, in: frame.segments))
+                            XCTAssertEqual(over, BraidScene.crossingLift, accuracy: 1e-12, "over height at crossing \(j)")
+                            XCTAssertEqual(under, -BraidScene.crossingLift, accuracy: 1e-12, "under height at crossing \(j)")
                         } else {
                             XCTAssertTrue(stack.isEmpty, "crossing \(j) drawn early at progress \(Double(k) + f)")
                         }
@@ -60,16 +71,18 @@ final class BraidSceneTests: XCTestCase {
                 XCTAssertEqual(paths.map(\.strand).sorted { $0.rawValue < $1.rawValue }, Strand.allCases)
                 for path in paths {
                     let start = scene.recipe.initial.lane(of: path.strand)!
-                    XCTAssertEqual(path.points.first, ScenePoint(x: Double(start.rawValue), y: -BraidScene.leadLength))
+                    XCTAssertEqual(path.points.first, ScenePoint(x: Double(start.rawValue), y: -BraidScene.leadLength, z: 0))
                     for (a, b) in zip(path.points, path.points.dropFirst()) {
                         XCTAssertGreaterThan(b.y, a.y, "\(path.strand) runs backwards")
                         XCTAssertLessThanOrEqual(abs(b.x - a.x), 0.2, "\(path.strand) jumps sideways")
+                        XCTAssertLessThanOrEqual(abs(b.z - a.z), 0.05, "\(path.strand) jumps in height")
                         XCTAssertLessThanOrEqual(b.y - a.y, max(step, BraidScene.leadLength, BraidScene.tailLength) + 1e-12)
                     }
                     if f == 0 {
                         let lane = scene.recipe.arrangement(afterCompleting: k).lane(of: path.strand)!
                         XCTAssertEqual(path.points.last!.x, Double(lane.rawValue), accuracy: 1e-12)
                         XCTAssertEqual(path.points.last!.y, Double(k) + BraidScene.tailLength, accuracy: 1e-12)
+                        XCTAssertEqual(path.points.last!.z, 0, accuracy: 1e-12, "free end off the braid plane between crossings")
                     }
                 }
                 for overpass in frame.segments where overpass.role == .overpass {

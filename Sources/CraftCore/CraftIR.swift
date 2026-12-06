@@ -22,13 +22,6 @@ public enum Strand: String, CaseIterable, Codable, Hashable, Sendable {
 /// A working position, seen from above with the anchor at the top.
 public enum Lane: Int, CaseIterable, Codable, Hashable, Sendable {
     case left = 0, centre = 1, right = 2
-    public var name: String {
-        switch self {
-        case .left: "left"
-        case .centre: "centre"
-        case .right: "right"
-        }
-    }
 }
 
 /// Which strand lies in each lane, left to right. A valid arrangement is a permutation of all strands.

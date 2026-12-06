@@ -15,6 +15,7 @@ struct CordColor: Identifiable, Equatable {
     let base: Color
     let shade: Color
     var id: String { name }
+    var title: LocalizedStringKey { LocalizedStringKey(name) }
 
     static let all = [
         CordColor(name: "Burgundy", base: Color(red: 0.494, green: 0.165, blue: 0.231), shade: Color(red: 0.298, green: 0.082, blue: 0.129)),
@@ -30,10 +31,10 @@ extension Font {
 }
 
 struct Overline: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
     var body: some View {
-        Text(text.uppercased()).font(.overline).tracking(1.6).foregroundStyle(Palette.sepia)
+        Text(text).textCase(.uppercase).font(.overline).tracking(1.6).foregroundStyle(Palette.sepia)
     }
 }
 
