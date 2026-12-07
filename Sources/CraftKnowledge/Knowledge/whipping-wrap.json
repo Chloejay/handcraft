@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "whipping-wrap",
+  "version": 1,
+  "kind": "finish",
+  "name": "Whipping wrap",
+  "aliases": [
+    "common whipping",
+    "wrap band",
+    "gathering wrap"
+  ],
+  "summary": "A separate thin cord is wound in tight turns around all strands below the body and locked by pulling its end under the turns.",
+  "provenance": "Conventional common-whipping method drafted by the developer agent. Not reviewed by a craftsperson.",
+  "physicalValidation": "notPerformed",
+  "variants": [
+    {
+      "id": "common",
+      "name": "Common whipping",
+      "signature": {
+        "expects": [
+          "wrap-band-at-end"
+        ],
+        "excludes": []
+      },
+      "procedure": [
+        "Lay a loop of the thin wrapping cord along the strands, with the loop pointing down and a short end sticking up above the body.",
+        "Starting at the top, wind the long end tightly around all strands and the loop, working downward. Keep each turn against the last.",
+        "When the band is as wide as you want, pass the long end through the loop.",
+        "Pull the short top end until the loop and the long end slide up under the turns, about halfway.",
+        "Trim both ends close to the band."
+      ]
+    }
+  ],
+  "parts": [
+    "thin wrapping cord"
+  ],
+  "safety": [],
+  "localized": {
+    "zh-Hans": {
+      "name": "缠绕收尾",
+      "variants": {
+        "common": {
+          "name": "普通缠绕结",
+          "procedure": [
+            "把细绳折成一个圈，贴着所有绳股放好，圈朝下，短的一端在上面露出来。",
+            "从上往下，用长的一端把所有绳股和这个圈一起紧紧缠绕，每一圈都紧挨着上一圈。",
+            "缠到想要的宽度后，把长端穿进下面的圈里。",
+            "拉上面的短端，把圈和长端拉进缠绕层里面，大约拉到一半的位置。",
+            "把两端贴着缠绕层剪掉。"
+          ]
+        }
+      },
+      "parts": [
+        "细的缠绕绳"
+      ]
+    }
+  }
+}

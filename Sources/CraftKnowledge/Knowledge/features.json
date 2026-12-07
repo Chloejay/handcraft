@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "note": "Closed vocabulary of visual features. Perception (a person today, a vision model later) may only report these IDs, so every observation can be reasoned over and nothing is matched on free text.",
+  "features": [
+    { "id": "ring-hardware", "meaning": "A metal split ring, key ring or clasp at the start of the piece." },
+    { "id": "strands-loop-through-ring", "meaning": "Cord strands fold through the ring and hang down from it." },
+    { "id": "cover-sleeve-at-start", "meaning": "A sleeve (leather or similar) wrapped around the strands just below the ring." },
+    { "id": "flat-profile", "meaning": "The worked body is wider than it is thick." },
+    { "id": "round-profile", "meaning": "The worked body is round in cross-section." },
+    { "id": "side-bumps", "meaning": "Rounded loops stand out along both side edges of the body." },
+    { "id": "bumps-alternate-sides", "meaning": "Side loops alternate left and right down the body rather than lining up in pairs." },
+    { "id": "front-horizontal-bars", "meaning": "Cord segments run across the front of the body from one edge to the other." },
+    { "id": "helical-twist", "meaning": "The body twists along its length like a spiral staircase." },
+    { "id": "three-strand-zigzag", "meaning": "Three strands visibly alternate across a centre line with no core." },
+    { "id": "core-partly-visible", "meaning": "Straight core strands show through the middle of the body." },
+    { "id": "wrap-band-at-end", "meaning": "A band of tight turns binds the strands together at the end of the body." },
+    { "id": "loose-cut-ends", "meaning": "Strand ends hang free below the body and are cut, forming a tassel." }
+  ]
+}

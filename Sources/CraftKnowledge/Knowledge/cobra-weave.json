@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "id": "cobra-weave",
+  "version": 1,
+  "kind": "body",
+  "name": "Square-knot sinnet",
+  "aliases": [
+    "cobra weave",
+    "Solomon bar",
+    "cobra stitch",
+    "half-knot spiral"
+  ],
+  "summary": "Two working ends tie half knots around two core strands that stay straight. Alternating left and right half knots gives the flat cobra weave; repeating the same half knot twists into a spiral.",
+  "provenance": "Conventional macrame and paracord knowledge drafted by the developer agent from general craft knowledge. Not reviewed by a craftsperson.",
+  "physicalValidation": "notPerformed",
+  "cords": [
+    {
+      "id": "L",
+      "label": "working end L",
+      "role": "working"
+    },
+    {
+      "id": "C1",
+      "label": "core strand 1",
+      "role": "core"
+    },
+    {
+      "id": "C2",
+      "label": "core strand 2",
+      "role": "core"
+    },
+    {
+      "id": "R",
+      "label": "working end R",
+      "role": "working"
+    }
+  ],
+  "fixedRoles": [
+    "core"
+  ],
+  "motifs": {
+    "half-knot-left": [
+      {
+        "move": {
+          "edge": "left"
+        },
+        "role": "working",
+        "to": {
+          "edge": "right"
+        },
+        "passes": [
+          "over",
+          "over",
+          "under"
+        ],
+        "leavesLoop": true
+      },
+      {
+        "move": {
+          "index": 2
+        },
+        "role": "working",
+        "to": {
+          "edge": "left"
+        },
+        "passes": [
+          "under",
+          "under"
+        ],
+        "throughLoopOfPrevious": true,
+        "thenTighten": true
+      }
+    ],
+    "half-knot-right": [
+      {
+        "move": {
+          "edge": "right"
+        },
+        "role": "working",
+        "to": {
+          "edge": "left"
+        },
+        "passes": [
+          "over",
+          "over",
+          "under"
+        ],
+        "leavesLoop": true
+      },
+      {
+        "move": {
+          "index": 1
+        },
+        "role": "working",
+        "to": {
+          "edge": "right"
+        },
+        "passes": [
+          "under",
+          "under"
+        ],
+        "throughLoopOfPrevious": true,
+        "thenTighten": true
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "cobra",
+      "name": "Cobra weave (alternating square knots)",
+      "unitName": "square knot",
+      "unit": [
+        "half-knot-left",
+        "half-knot-right"
+      ],
+      "repeats": {
+        "min": 1,
+        "max": 40
+      },
+      "signature": {
+        "expects": [
+          "flat-profile",
+          "side-bumps",
+          "bumps-alternate-sides",
+          "front-horizontal-bars"
+        ],
+        "excludes": [
+          "helical-twist",
+          "three-strand-zigzag",
+          "round-profile"
+        ]
+      }
+    },
+    {
+      "id": "spiral",
+      "name": "Half-knot spiral",
+      "unitName": "half knot",
+      "unit": [
+        "half-knot-left"
+      ],
+      "repeats": {
+        "min": 1,
+        "max": 60
+      },
+      "signature": {
+        "expects": [
+          "side-bumps",
+          "helical-twist"
+        ],
+        "excludes": [
+          "three-strand-zigzag",
+          "flat-profile"
+        ]
+      }
+    }
+  ],
+  "colourNote": "Conventional set-ups: one colour for everything, or two cords where one colour is working end L and the other is working end R and the core. Which colour shows on the bumps and bars of a real piece depends on its set-up, which a photo cannot always reveal.",
+  "colourLayouts": [
+    {
+      "L": 0,
+      "C1": 0,
+      "C2": 0,
+      "R": 0
+    },
+    {
+      "L": 0,
+      "C1": 1,
+      "C2": 1,
+      "R": 1
+    }
+  ],
+  "material": {
+    "status": "heuristicUnverified",
+    "note": "Paracord communities often quote about 30 cm of working cord for every 2.5 cm of cobra weave, plus the core length. Morrow has not measured this."
+  },
+  "parts": [
+    "cord for the two core strands",
+    "cord for the two working ends"
+  ],
+  "safety": [
+    "Decorative use only. Not for load-bearing use."
+  ],
+  "roleNames": {
+    "working": "working end",
+    "core": "core strand"
+  },
+  "localized": {
+    "zh-Hans": {
+      "name": "平结编",
+      "roleNames": {
+        "working": "工作线",
+        "core": "芯线"
+      },
+      "variants": {
+        "cobra": {
+          "name": "眼镜蛇编（左右交替的平结）",
+          "unitName": "平结"
+        },
+        "spiral": {
+          "name": "半结螺旋编",
+          "unitName": "半结"
+        }
+      },
+      "parts": [
+        "做芯线的绳子",
+        "做两根工作线的绳子"
+      ],
+      "safety": [
+        "仅作装饰用途，不能承重。"
+      ]
+    }
+  }
+}

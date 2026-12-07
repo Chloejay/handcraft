@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "leather-sleeve",
+  "version": 1,
+  "kind": "cover",
+  "name": "Stitched leather sleeve",
+  "aliases": [
+    "leather wrap",
+    "leather collar"
+  ],
+  "summary": "A strip of leather wrapped around the strands below the ring and stitched closed. It hides the start of the body.",
+  "provenance": "Recognition only. Morrow has no leatherwork method, so it can name this part but cannot teach it.",
+  "physicalValidation": "notPerformed",
+  "variants": [
+    {
+      "id": "stitched",
+      "name": "Stitched leather sleeve",
+      "signature": {
+        "expects": [
+          "cover-sleeve-at-start"
+        ],
+        "excludes": []
+      }
+    }
+  ],
+  "parts": [
+    "leather sleeve"
+  ],
+  "safety": [],
+  "localized": {
+    "zh-Hans": {
+      "name": "缝制皮革套",
+      "variants": {
+        "stitched": {
+          "name": "缝制皮革套"
+        }
+      },
+      "parts": [
+        "皮革套"
+      ]
+    }
+  }
+}

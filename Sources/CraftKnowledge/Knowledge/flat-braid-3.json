@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "id": "flat-braid-3",
+  "version": 1,
+  "kind": "body",
+  "name": "Three-strand flat braid",
+  "aliases": [
+    "plait",
+    "three-strand braid"
+  ],
+  "summary": "Three strands with no core. The outer strand on alternate sides crosses over the centre strand and takes its place.",
+  "provenance": "Same rules as the CraftCore flat braid compiler. Not reproduced with real cord yet.",
+  "physicalValidation": "notPerformed",
+  "cords": [
+    {
+      "id": "A",
+      "label": "strand A",
+      "role": "working"
+    },
+    {
+      "id": "B",
+      "label": "strand B",
+      "role": "working"
+    },
+    {
+      "id": "C",
+      "label": "strand C",
+      "role": "working"
+    }
+  ],
+  "fixedRoles": [],
+  "motifs": {
+    "left-over-centre": [
+      {
+        "move": {
+          "edge": "left"
+        },
+        "role": "working",
+        "to": {
+          "index": 1
+        },
+        "passes": [
+          "over"
+        ]
+      }
+    ],
+    "right-over-centre": [
+      {
+        "move": {
+          "edge": "right"
+        },
+        "role": "working",
+        "to": {
+          "index": 1
+        },
+        "passes": [
+          "over"
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "id": "flat",
+      "name": "Three-strand flat braid",
+      "unitName": "pair of crossings",
+      "unit": [
+        "left-over-centre",
+        "right-over-centre"
+      ],
+      "repeats": {
+        "min": 1,
+        "max": 12
+      },
+      "signature": {
+        "expects": [
+          "flat-profile",
+          "three-strand-zigzag"
+        ],
+        "excludes": [
+          "core-partly-visible",
+          "side-bumps",
+          "helical-twist"
+        ]
+      }
+    }
+  ],
+  "colourNote": "Each strand may be its own colour; with two colours the outer strands share one.",
+  "colourLayouts": [
+    {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    {
+      "A": 0,
+      "B": 1,
+      "C": 0
+    },
+    {
+      "A": 0,
+      "B": 1,
+      "C": 2
+    }
+  ],
+  "parts": [
+    "three strands of cord"
+  ],
+  "safety": [
+    "Decorative use only. Not for load-bearing use."
+  ],
+  "roleNames": {
+    "working": "strand"
+  },
+  "localized": {
+    "zh-Hans": {
+      "name": "三股平辫",
+      "roleNames": {
+        "working": "线"
+      },
+      "variants": {
+        "flat": {
+          "name": "三股平辫",
+          "unitName": "一对交叉"
+        }
+      },
+      "parts": [
+        "三股绳子"
+      ],
+      "safety": [
+        "仅作装饰用途，不能承重。"
+      ]
+    }
+  }
+}

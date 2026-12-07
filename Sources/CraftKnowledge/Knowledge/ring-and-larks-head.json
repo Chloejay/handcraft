@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "ring-and-larks-head",
+  "version": 1,
+  "kind": "attachment",
+  "name": "Cords mounted on a ring with lark's head knots",
+  "aliases": [
+    "cow hitch onto ring",
+    "girth hitch onto ring"
+  ],
+  "summary": "Each cord is folded at its middle and hitched onto the ring, so it hangs as two strands. This gives the body its anchor.",
+  "provenance": "Conventional macrame knowledge drafted by the developer agent. Not reviewed by a craftsperson.",
+  "physicalValidation": "notPerformed",
+  "variants": [
+    {
+      "id": "larks-head",
+      "name": "Lark's head on a split ring",
+      "signature": {
+        "expects": [
+          "ring-hardware",
+          "strands-loop-through-ring"
+        ],
+        "excludes": []
+      },
+      "procedure": [
+        "Fold one cord at its middle to make a loop.",
+        "Push the loop through the ring from front to back.",
+        "Pass both ends of the cord through the loop and pull until the hitch sits snugly on the ring.",
+        "Repeat for the second cord beside the first. Decide which strands are the core and which are the working ends before you start the body."
+      ]
+    }
+  ],
+  "parts": [
+    "split ring"
+  ],
+  "safety": [
+    "Decorative use only. Not for load-bearing use."
+  ],
+  "localized": {
+    "zh-Hans": {
+      "name": "用云雀结把绳子挂到钥匙圈上",
+      "variants": {
+        "larks-head": {
+          "name": "钥匙圈上的云雀结",
+          "procedure": [
+            "把一根绳子从中间对折，形成一个圈。",
+            "把这个圈从前往后穿过钥匙圈。",
+            "把绳子的两端一起穿过这个圈，拉紧，让结贴紧钥匙圈。",
+            "第二根绳子挂在旁边，方法一样。开始编之前，先分清哪两股做芯线，哪两股做工作线。"
+          ]
+        }
+      },
+      "parts": [
+        "钥匙圈"
+      ],
+      "safety": [
+        "仅作装饰用途，不能承重。"
+      ]
+    }
+  }
+}

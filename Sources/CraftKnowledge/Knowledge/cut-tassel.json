@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "cut-tassel",
+  "version": 1,
+  "kind": "finish",
+  "name": "Cut tassel",
+  "aliases": [
+    "tassel ends",
+    "fringe"
+  ],
+  "summary": "The remaining strands below the finish are trimmed to an even length and the ends are sealed so they do not fray.",
+  "provenance": "General cord-craft knowledge drafted by the developer agent. Not reviewed by a craftsperson.",
+  "physicalValidation": "notPerformed",
+  "variants": [
+    {
+      "id": "trimmed",
+      "name": "Trimmed tassel",
+      "signature": {
+        "expects": [
+          "loose-cut-ends"
+        ],
+        "excludes": []
+      },
+      "procedure": [
+        "Comb the strands straight and hold them together.",
+        "Cut all strands to the same length with sharp scissors.",
+        "Seal the ends so they do not fray. For synthetic cord such as nylon paracord an adult can briefly melt each end with a lighter; do not melt natural fibres such as cotton, which burn instead."
+      ]
+    }
+  ],
+  "parts": [
+    "scissors"
+  ],
+  "after": [
+    "whipping-wrap"
+  ],
+  "safety": [
+    "Melting cord ends uses an open flame and hot plastic. Adults only, away from children."
+  ],
+  "localized": {
+    "zh-Hans": {
+      "name": "剪齐流苏",
+      "variants": {
+        "trimmed": {
+          "name": "剪齐的流苏",
+          "procedure": [
+            "把剩下的绳股理顺，并拢拿好。",
+            "用锋利的剪刀把所有绳股剪成一样长。",
+            "把绳头封口，防止散开。尼龙伞绳这类合成绳，可以由大人用打火机快速烧一下绳头；棉绳等天然纤维不要烧，会着火。"
+          ]
+        }
+      },
+      "parts": [
+        "剪刀"
+      ],
+      "safety": [
+        "烧绳头要用明火，会有熔化的热塑料。只能由大人操作，远离儿童。"
+      ]
+    }
+  }
+}
